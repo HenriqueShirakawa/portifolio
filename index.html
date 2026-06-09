@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Henrique — Product Builder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Sora:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0b0e;
+    --bg-2:#111319;
+    --surface:#16181f;
+    --line:#23262f;
+    --text:#eef0f4;
+    --muted:#8b909c;
+    --accent:#ff5b29;
+    --accent-soft:rgba(255,91,41,.12);
+    --glow:rgba(255,91,41,.35);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Sora',sans-serif;
+    line-height:1.6;
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  body::before{
+    content:"";
+    position:fixed;inset:0;
+    background:
+      radial-gradient(700px circle at 80% -5%, var(--accent-soft), transparent 60%),
+      radial-gradient(600px circle at 0% 100%, rgba(60,90,255,.06), transparent 55%);
+    pointer-events:none;z-index:0;
+  }
+  body::after{
+    content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.035;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .wrap{position:relative;z-index:1;max-width:1080px;margin:0 auto;padding:0 28px}
+  .mono{font-family:'Space Mono',monospace}
+
+  /* NAV */
+  nav{
+    position:sticky;top:0;z-index:50;
+    display:flex;justify-content:space-between;align-items:center;
+    padding:22px 28px;max-width:1080px;margin:0 auto;
+    backdrop-filter:blur(8px);
+  }
+  .logo{font-weight:800;font-size:1.05rem;letter-spacing:-.02em}
+  .logo span{color:var(--accent)}
+  .nav-links{display:flex;gap:26px}
+  .nav-links a{color:var(--muted);text-decoration:none;font-size:.85rem;transition:color .2s}
+  .nav-links a:hover{color:var(--text)}
+  @media(max-width:640px){.nav-links{display:none}}
+
+  /* HERO */
+  header{padding:90px 0 70px}
+  .tag{
+    display:inline-flex;align-items:center;gap:8px;
+    font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;
+    color:var(--accent);border:1px solid var(--line);
+    padding:7px 14px;border-radius:100px;background:var(--accent-soft);
+    margin-bottom:28px;
+  }
+  .tag .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--glow);animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+  h1{
+    font-size:clamp(2.6rem,7vw,5rem);
+    line-height:1.02;font-weight:800;letter-spacing:-.035em;
+    margin-bottom:26px;
+  }
+  h1 .em{color:var(--accent);font-style:normal}
+  h1 .outline{
+    -webkit-text-stroke:1.5px var(--text);
+    -webkit-text-fill-color:transparent;
+  }
+  .lede{font-size:clamp(1.05rem,2vw,1.3rem);color:var(--muted);max-width:620px;margin-bottom:38px}
+  .lede b{color:var(--text);font-weight:600}
+  .cta-row{display:flex;gap:14px;flex-wrap:wrap}
+  .btn{
+    display:inline-flex;align-items:center;gap:10px;
+    padding:14px 26px;border-radius:10px;text-decoration:none;
+    font-weight:600;font-size:.95rem;transition:all .25s;border:1px solid transparent;
+  }
+  .btn-primary{background:var(--accent);color:#0a0b0e}
+  .btn-primary:hover{box-shadow:0 8px 30px var(--glow);transform:translateY(-2px)}
+  .btn-ghost{border-color:var(--line);color:var(--text)}
+  .btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
+
+  /* fade-in */
+  .reveal{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease}
+  .reveal.in{opacity:1;transform:none}
+
+  /* SECTIONS */
+  section{padding:70px 0}
+  .sec-label{
+    font-family:'Space Mono',monospace;font-size:.78rem;color:var(--accent);
+    letter-spacing:.12em;margin-bottom:14px;display:flex;align-items:center;gap:10px;
+  }
+  .sec-label::before{content:"";width:30px;height:1px;background:var(--accent)}
+  h2{font-size:clamp(1.8rem,4vw,2.6rem);font-weight:700;letter-spacing:-.03em;margin-bottom:24px}
+
+  .about-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:50px;align-items:start}
+  @media(max-width:760px){.about-grid{grid-template-columns:1fr;gap:34px}}
+  .about-grid p{color:var(--muted);margin-bottom:18px}
+  .about-grid p b{color:var(--text);font-weight:600}
+
+  .stats{display:flex;flex-direction:column;gap:2px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surface)}
+  .stat{padding:20px 24px;border-bottom:1px solid var(--line)}
+  .stat:last-child{border-bottom:none}
+  .stat .num{font-size:2rem;font-weight:800;letter-spacing:-.03em}
+  .stat .num span{color:var(--accent)}
+  .stat .lbl{font-size:.82rem;color:var(--muted)}
+
+  /* PROCESS chips */
+  .chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+  .chip{
+    font-family:'Space Mono',monospace;font-size:.8rem;color:var(--muted);
+    border:1px solid var(--line);padding:8px 14px;border-radius:8px;background:var(--bg-2);
+    transition:all .2s;
+  }
+  .chip:hover{border-color:var(--accent);color:var(--text)}
+  .chip .n{color:var(--accent)}
+
+  /* PROJECTS */
+  .projects{display:grid;gap:18px}
+  .project{
+    border:1px solid var(--line);border-radius:16px;padding:32px;
+    background:linear-gradient(180deg,var(--surface),var(--bg-2));
+    position:relative;overflow:hidden;transition:border-color .3s,transform .3s;
+  }
+  .project:hover{border-color:var(--accent);transform:translateY(-3px)}
+  .project::before{
+    content:attr(data-n);position:absolute;top:18px;right:26px;
+    font-family:'Space Mono',monospace;font-size:3.4rem;font-weight:700;
+    color:var(--line);transition:color .3s;
+  }
+  .project:hover::before{color:var(--accent-soft)}
+  .project h3{font-size:1.45rem;font-weight:700;margin-bottom:6px;letter-spacing:-.02em}
+  .project .kind{font-family:'Space Mono',monospace;font-size:.74rem;color:var(--accent);letter-spacing:.1em;text-transform:uppercase;margin-bottom:16px;display:block}
+  .project p{color:var(--muted);margin-bottom:18px;max-width:620px}
+  .feat{display:flex;flex-wrap:wrap;gap:8px}
+  .feat span{font-size:.78rem;color:var(--text);background:var(--bg);border:1px solid var(--line);padding:5px 11px;border-radius:6px}
+
+  /* CONTACT */
+  .contact{text-align:center;padding:90px 0 60px}
+  .contact h2{margin-bottom:16px}
+  .contact p{color:var(--muted);max-width:520px;margin:0 auto 36px}
+  .links{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+  .link-card{
+    display:flex;align-items:center;gap:12px;text-decoration:none;
+    border:1px solid var(--line);border-radius:12px;padding:18px 26px;
+    background:var(--surface);color:var(--text);transition:all .25s;min-width:200px;
+  }
+  .link-card:hover{border-color:var(--accent);transform:translateY(-3px);box-shadow:0 10px 30px rgba(0,0,0,.4)}
+  .link-card svg{width:22px;height:22px;flex-shrink:0}
+  .link-card .l-lbl{font-size:.72rem;color:var(--muted);display:block}
+  .link-card .l-val{font-weight:600;font-size:.95rem}
+  .link-card.accent svg{color:var(--accent)}
+
+  footer{border-top:1px solid var(--line);padding:28px;text-align:center;color:var(--muted);font-size:.82rem;font-family:'Space Mono',monospace}
+  footer span{color:var(--accent)}
+
+  .quote{
+    border-left:2px solid var(--accent);padding:6px 0 6px 24px;margin:30px 0;
+    font-size:1.15rem;font-weight:300;color:var(--text);max-width:600px;
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">Henrique<span>.</span></div>
+  <div class="nav-links">
+    <a href="#sobre">Sobre</a>
+    <a href="#processo">Processo</a>
+    <a href="#projetos">Projetos</a>
+    <a href="#contato">Contato</a>
+  </div>
+</nav>
+
+<header class="wrap">
+  <div class="tag"><span class="dot"></span> Disponível para projetos</div>
+  <h1>Transformo <span class="em">ideias</span><br>em <span class="outline">produtos</span> digitais funcionais.</h1>
+  <p class="lede">Sou um <b>construtor de produtos digitais</b> focado em execução. Meu foco não é a tecnologia — é a entrega. Do problema ao software em produção.</p>
+  <div class="cta-row">
+    <a href="#contato" class="btn btn-primary">Vamos conversar →</a>
+    <a href="#projetos" class="btn btn-ghost">Ver projetos</a>
+  </div>
+</header>
+
+<section id="sobre" class="wrap">
+  <div class="sec-label mono">01 / Sobre</div>
+  <div class="about-grid">
+    <div>
+      <h2>Não tenho apego a ferramentas. Tenho compromisso com resultados.</h2>
+      <p>Comecei na tecnologia aos 16 anos com design gráfico. Passei por <b>Jogos Digitais</b> (C# e C++) e <b>Engenharia Eletrônica</b>, onde mergulhei em lógica, automação e sistemas.</p>
+      <p>Durante a pandemia voltei ao mercado através do <b>Bubble</b> — e a curva foi rápida graças à base de lógica e desenvolvimento. Desde então construo sistemas, apps e SaaS para diferentes mercados.</p>
+      <p>Hoje a solução pode ser Bubble. Amanhã, <b>React, Node ou IA</b>. Uso o que fizer mais sentido para entregar mais rápido e melhor.</p>
+      <div class="quote mono">"Entender o problema vem antes da tecnologia."</div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="num"><span>+20</span></div><div class="lbl">projetos desenvolvidos</div></div>
+      <div class="stat"><div class="num"><span>~16</span></div><div class="lbl">entregues em produção</div></div>
+      <div class="stat"><div class="num"><span>3–4</span> anos</div><div class="lbl">atuando profissionalmente</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="processo" class="wrap">
+  <div class="sec-label mono">02 / Como eu trabalho</div>
+  <h2>Um processo simples, orientado à entrega.</h2>
+  <p style="color:var(--muted);max-width:600px;margin-bottom:8px">Se um Notion resolve, não crio um SaaS. Se uma automação resolve, não crio um sistema complexo. O objetivo sempre é gerar resultado.</p>
+  <div class="chips">
+    <div class="chip"><span class="n">01</span> Entender o problema</div>
+    <div class="chip"><span class="n">02</span> Avaliar solução pronta</div>
+    <div class="chip"><span class="n">03</span> Validar se vale construir</div>
+    <div class="chip"><span class="n">04</span> Escolher a tecnologia</div>
+    <div class="chip"><span class="n">05</span> Construir</div>
+    <div class="chip"><span class="n">06</span> Entregar</div>
+    <div class="chip"><span class="n">07</span> Evoluir conforme cresce</div>
+  </div>
+</section>
+
+<section id="projetos" class="wrap">
+  <div class="sec-label mono">03 / Projetos</div>
+  <h2>Trabalhos selecionados.</h2>
+  <div class="projects">
+    <div class="project" data-n="01">
+      <span class="kind">SaaS · Integração Meta API</span>
+      <h3>Plataforma de Gestão de Influenciadores</h3>
+      <p>Sistema conectado à API da Meta para análise e gerenciamento de influenciadores. Recebi um escopo complexo e pouco estruturado e transformei em um produto funcional.</p>
+      <div class="feat">
+        <span>Métricas de audiência</span><span>Dados demográficos</span><span>Engajamento</span><span>Dashboard analítico</span><span>Gestão de campanhas</span>
+      </div>
+    </div>
+    <div class="project" data-n="02">
+      <span class="kind">Mobile · Health</span>
+      <h3>Aplicativo de Saúde Capilar</h3>
+      <p>App mobile para acompanhamento da saúde do cabelo, com registro de hábitos, leitura de código EAN e relatórios periódicos. Publicado nas lojas de aplicativos.</p>
+      <div class="feat">
+        <span>Hábitos diários</span><span>Consumo de água</span><span>Alimentação</span><span>Leitura EAN</span><span>Relatórios</span><span>Push notifications</span><span>Publicado nas stores</span>
+      </div>
+    </div>
+    <div class="project" data-n="03">
+      <span class="kind">Sistema · Alta complexidade</span>
+      <h3>Leviagro</h3>
+      <p>Sistema com cálculos avançados e estruturas hierárquicas complexas. O projeto tecnicamente mais desafiador da minha carreira.</p>
+      <div class="feat">
+        <span>Processamento recursivo</span><span>Estruturas multinível</span><span>Relacionamentos complexos</span><span>Grande volume de dados</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="contato" class="contact wrap">
+  <div class="sec-label mono" style="justify-content:center">04 / Contato</div>
+  <h2>Vamos construir algo juntos.</h2>
+  <p>Tem uma ideia ou um problema para resolver? Me chama — eu transformo em software funcional.</p>
+  <div class="links">
+    <a href="mailto:SEU_EMAIL_AQUI" class="link-card accent">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 5L2 7"/></svg>
+      <span><span class="l-lbl">Email</span><span class="l-val">SEU_EMAIL_AQUI</span></span>
+    </a>
+    <a href="https://linkedin.com/in/SEU_PERFIL" target="_blank" rel="noopener" class="link-card accent">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14zM8.34 17V9.99H6V17h2.34zM7.17 8.93a1.36 1.36 0 1 0 0-2.72 1.36 1.36 0 0 0 0 2.72zM18 17v-3.84c0-2.05-1.1-3-2.56-3-1.18 0-1.71.65-2 1.1V9.99h-2.34V17h2.34v-3.7c0-.97.39-1.5 1.18-1.5.72 0 1.04.5 1.04 1.5V17H18z"/></svg>
+      <span><span class="l-lbl">LinkedIn</span><span class="l-val">SEU_PERFIL</span></span>
+    </a>
+    <a href="https://github.com/HenriqueShirakawa" target="_blank" rel="noopener" class="link-card accent">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.477 2 12c0 4.418 2.865 8.166 6.839 9.489.5.092.682-.217.682-.482 0-.237-.009-.868-.013-1.703-2.782.604-3.369-1.341-3.369-1.341-.454-1.154-1.11-1.462-1.11-1.462-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0 1 12 6.836a9.59 9.59 0 0 1 2.504.337c1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.203 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.741 0 .267.18.578.688.48C19.138 20.163 22 16.418 22 12c0-5.523-4.477-10-10-10z"/></svg>
+      <span><span class="l-lbl">GitHub</span><span class="l-val">HenriqueShirakawa</span></span>
+    </a>
+  </div>
+</section>
+
+<footer>
+  Construído por <span>Henrique</span> — Product Builder · 2026
+</footer>
+
+<script>
+  const obs=new IntersectionObserver((es)=>{es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in')})},{threshold:.12});
+  document.querySelectorAll('section, header > *').forEach((el,i)=>{el.classList.add('reveal');el.style.transitionDelay=(i%4*60)+'ms';obs.observe(el)});
+</script>
+</body>
+</html>
